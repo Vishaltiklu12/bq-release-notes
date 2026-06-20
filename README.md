@@ -1,67 +1,115 @@
-# BigQuery Release Notes Explorer 🚀
+# BigQuery Release Notes Explorer
 
-A premium, interactive web dashboard built with **Python Flask** and **plain vanilla HTML5, CSS3, and JavaScript**. It retrieves, parses, and formats the official Google BigQuery release notes XML feed in real time.
+A Flask-based web app for browsing Google BigQuery release notes with search, category filters, bookmarks, sharing, and offline caching.
 
----
+## Features
 
-## 🛠️ Features
+- Fetches the official BigQuery release notes feed from Google Cloud
+- Falls back to a local XML cache when the network is unavailable
+- Parses release notes into structured categories
+- Supports instant search across dates, categories, and note content
+- Includes category filters with live counts
+- Lets users bookmark release-note cards in the browser with `localStorage`
+- Supports quick sharing through tweet links
+- Ships with a polished single-page UI
 
-- **Real-Time Integration:** Fetches release notes directly from the official Google Cloud feed (https://docs.cloud.google.com/feeds/bigquery-release-notes.xml).
-- **Offline Caching:** Implements local caching of the feed content. If the network is unavailable, the application falls back gracefully to the cache file.
-- **Dynamic Category Filtering:** Extracts all unique categories present in the release notes feed (e.g. *Feature*, *Announcement*, *Issue*, *Breaking*, *Change*) and compiles filter toggles with real-time counts.
-- **Instant Search:** Powerful client-side search indexed against date, category, and content.
-- **Persistent Bookmarks:** A built-in bookmarking system using browser `localStorage`. Click the star icon on any card to save it, and use the bookmarks panel to jump straight to that note with smooth scrolling and glow highlight transitions.
-- **Social Sharing:** Take any release note update, select it, and tweet about it directly with auto-truncation and standard tag insertion support.
-- **Premium Dark Theme:** Visual design based on modern, fluid slate gradients, glassmorphism containers (`backdrop-filter`), custom scrollbars, and sleek category-specific glowing hover animations.
-
----
-
-## 📂 Project Architecture
+## Project Structure
 
 ```text
 bq-release-notes/
-├── app.py                # Python Flask server (fetches XML and serves JSON API)
-├── requirements.txt      # Dependencies list (Flask)
-├── feed_cache.xml        # Auto-generated offline XML cache (created on first run)
-├── templates/
-│   └── index.html        # App layout and semantic HTML outline
-└── static/
-    ├── css/
-    │   └── style.css     # Design system, variables, layouts, and animations
-    └── js/
-        └── main.js       # Client state, filter logic, storage, sharing and highlights
+|-- app.py
+|-- requirements.txt
+|-- feed_cache.xml
+|-- templates/
+|   `-- index.html
+`-- static/
+    |-- css/
+    |   `-- style.css
+    `-- js/
+        `-- main.js
 ```
 
----
+## Requirements
 
-## ⚡ How to Run Locally
+- Python 3.10+
+- `pip`
 
-### 1. Prerequisite: Python
-Make sure you have Python 3 installed. You can check this by running:
-```bash
-python --version
-```
+## Setup
 
-### 2. Install Dependencies
-Open your command terminal, navigate to the project directory, and install the required library (Flask):
+Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Start the Server
-Run the Flask server:
+## Run Locally
+
+Start the Flask app:
+
 ```bash
 python app.py
 ```
 
-### 4. Open in Browser
-Open your browser and navigate to:
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+Open:
 
----
+```text
+http://127.0.0.1:5000
+```
 
-## 🎛️ Tech Details
+## How It Works
 
-- **Backend:** Flask is used to avoid CORS restrictions when accessing the Google RSS feed directly from client scripts. The feed XML is parsed using Python's standard `xml.etree.ElementTree` and regular expressions.
-- **Frontend CSS:** Pure CSS utilizing Custom Properties (CSS variables), Flexbox, CSS Grid, custom web-kit scrollbar configurations, keyframe animations, and `backdrop-filter` for card backgrounds.
-- **Frontend JS:** Pure ES6 JavaScript. Uses `fetch()` to call the local Flask API, `Set` for filter toggles, `localStorage` for note bookmark persistence, Twitter Web Intents for sharing, and `scrollIntoView()` with CSS animations for target highlighting.
+### Server side
+
+- `app.py` serves the HTML frontend
+- `app.py` fetches the Atom XML feed from Google Cloud
+- The server parses XML into JSON for the frontend
+- The server writes a local cache file for offline fallback
+
+### Client side
+
+- `templates/index.html` provides the page structure
+- `static/css/style.css` defines the visual design
+- `static/js/main.js` handles fetching, filtering, searching, bookmarking, and sharing
+
+## API
+
+### `GET /`
+
+Returns the main application page.
+
+### `GET /api/releases`
+
+Returns parsed release-note data:
+
+```json
+{
+  "success": true,
+  "releases": [
+    {
+      "date": "June 10, 2026",
+      "updated": "2026-06-10T00:00:00Z",
+      "link": "https://cloud.google.com/bigquery/docs/release-notes",
+      "notes": [
+        {
+          "id": "June_10,_2026_Feature_1",
+          "category": "Feature",
+          "content": "<p>Example content</p>"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Notes
+
+- `feed_cache.xml` is used for offline resilience and is ignored by Git.
+- The project currently uses Flask plus plain HTML, CSS, and JavaScript only.
+
+## Future Improvements
+
+- Copy-to-clipboard support for each release note
+- CSV export
+- Light and dark theme toggle
+- Better empty states and user guidance
+- Pagination or virtualized rendering for large feeds
