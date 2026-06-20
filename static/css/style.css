@@ -57,6 +57,27 @@
     --transition-slow: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+body[data-theme="light"] {
+    --bg-main: #eff4fb;
+    --bg-sidebar: #f7fafc;
+    --bg-card: rgba(255, 255, 255, 0.92);
+    --bg-card-hover: rgba(255, 255, 255, 1);
+    --border-color: rgba(15, 23, 42, 0.1);
+    --border-hover: rgba(15, 23, 42, 0.18);
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --cat-feature-bg: rgba(56, 189, 248, 0.14);
+    --cat-announcement-bg: rgba(192, 132, 252, 0.16);
+    --cat-issue-bg: rgba(251, 146, 60, 0.16);
+    --cat-breaking-bg: rgba(248, 113, 113, 0.16);
+    --cat-change-bg: rgba(74, 222, 128, 0.16);
+    --cat-general-bg: rgba(148, 163, 184, 0.16);
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.1);
+    --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.12);
+}
+
 /* ==========================================================================
    Base Styles & Reset
    ========================================================================== */
@@ -78,6 +99,7 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     line-height: 1.6;
+    transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
 h1, h2, h3, h4, .logo-area h1 {
@@ -142,6 +164,12 @@ h1, h2, h3, h4, .logo-area h1 {
         radial-gradient(at 50% 0%, rgba(99, 102, 241, 0.05) 0, transparent 40%);
 }
 
+body[data-theme="light"] .main-content {
+    background-image:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0, transparent 45%),
+        radial-gradient(at 55% 0%, rgba(99, 102, 241, 0.05) 0, transparent 35%);
+}
+
 /* ==========================================================================
    Sidebar Styling
    ========================================================================== */
@@ -190,6 +218,13 @@ h1, h2, h3, h4, .logo-area h1 {
     width: 100%;
 }
 
+.sidebar-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
 .feed-status {
     display: inline-flex;
     align-items: center;
@@ -214,6 +249,30 @@ h1, h2, h3, h4, .logo-area h1 {
     align-items: center;
     gap: 0.4rem;
     transition: all var(--transition-fast);
+}
+
+.secondary-btn {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.16));
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all var(--transition-fast);
+}
+
+.secondary-btn:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+}
+
+.secondary-btn:active {
+    transform: translateY(0);
 }
 
 .refresh-btn:hover {
@@ -254,6 +313,68 @@ h1, h2, h3, h4, .logo-area h1 {
 .status-text {
     color: var(--text-secondary);
     font-weight: 500;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.theme-toggle-label {
+    white-space: nowrap;
+}
+
+.theme-toggle-track {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.theme-toggle-track input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.theme-toggle-thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+}
+
+.theme-toggle-thumb::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    transition: transform var(--transition-normal), background-color var(--transition-normal);
+}
+
+#themeToggle:checked + .theme-toggle-thumb {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+#themeToggle:checked + .theme-toggle-thumb::after {
+    transform: translateX(20px);
+    background: var(--cat-feature);
 }
 
 /* Sidebar Scrollable Content */
@@ -619,6 +740,15 @@ h1, h2, h3, h4, .logo-area h1 {
     gap: 0.4rem;
 }
 
+body[data-theme="light"] .stat-pill,
+body[data-theme="light"] .feed-status,
+body[data-theme="light"] .refresh-btn,
+body[data-theme="light"] .filter-item,
+body[data-theme="light"] .bookmark-nav-item,
+body[data-theme="light"] .secondary-btn {
+    background: rgba(255, 255, 255, 0.72);
+}
+
 .stat-label {
     color: var(--text-secondary);
 }
@@ -823,6 +953,7 @@ h1, h2, h3, h4, .logo-area h1 {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .card-action-btn {
@@ -837,6 +968,19 @@ h1, h2, h3, h4, .logo-area h1 {
     justify-content: center;
     cursor: pointer;
     transition: all var(--transition-fast);
+}
+
+.card-action-btn:focus-visible,
+.secondary-btn:focus-visible,
+.refresh-btn:focus-visible,
+.text-btn:focus-visible,
+.primary-btn:focus-visible,
+.remove-bookmark-btn:focus-visible,
+#searchInput:focus-visible,
+#sortSelect:focus-visible,
+#themeToggle:focus-visible + .theme-toggle-thumb {
+    outline: 2px solid var(--cat-feature);
+    outline-offset: 2px;
 }
 
 .card-action-btn:hover {
@@ -861,6 +1005,12 @@ h1, h2, h3, h4, .logo-area h1 {
     color: var(--text-secondary);
     font-size: 0.95rem;
     line-height: 1.6;
+}
+
+.release-card-body ul,
+.release-card-body ol {
+    padding-left: 1.2rem;
+    margin: 0.65rem 0;
 }
 
 .release-card-body p {
@@ -970,6 +1120,10 @@ h1, h2, h3, h4, .logo-area h1 {
     gap: 0.5rem;
 }
 
+body[data-theme="light"] .toast-notification {
+    box-shadow: var(--shadow-md);
+}
+
 .toast-notification.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
@@ -1037,6 +1191,10 @@ h1, h2, h3, h4, .logo-area h1 {
         margin-left: 0;
         padding: 1.5rem;
     }
+
+    .sidebar-tools {
+        justify-content: space-between;
+    }
     
     .bookmarks-list {
         max-height: 150px;
@@ -1059,6 +1217,15 @@ h1, h2, h3, h4, .logo-area h1 {
     
     .stats-bar {
         gap: 0.5rem;
+    }
+
+    .sidebar-tools {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .theme-toggle {
+        justify-content: space-between;
     }
     
     .stat-pill {

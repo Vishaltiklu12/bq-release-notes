@@ -1,6 +1,6 @@
 # BigQuery Release Notes Explorer
 
-A Flask-based web app for browsing Google BigQuery release notes with search, category filters, bookmarks, sharing, and offline caching.
+A Flask-based web app for browsing Google BigQuery release notes with search, category filters, bookmarks, sharing, CSV export, theme switching, and offline caching.
 
 ## Features
 
@@ -10,7 +10,10 @@ A Flask-based web app for browsing Google BigQuery release notes with search, ca
 - Supports instant search across dates, categories, and note content
 - Includes category filters with live counts
 - Lets users bookmark release-note cards in the browser with `localStorage`
+- Supports copy-to-clipboard for individual notes
 - Supports quick sharing through tweet links
+- Supports CSV export for the currently visible notes
+- Supports a persistent dark/light theme toggle
 - Ships with a polished single-page UI
 
 ## Project Structure
@@ -69,7 +72,7 @@ http://127.0.0.1:5000
 
 - `templates/index.html` provides the page structure
 - `static/css/style.css` defines the visual design
-- `static/js/main.js` handles fetching, filtering, searching, bookmarking, and sharing
+- `static/js/main.js` handles fetching, filtering, searching, bookmarking, sharing, CSV export, and theme persistence
 
 ## API
 
@@ -105,11 +108,12 @@ Returns parsed release-note data:
 
 - `feed_cache.xml` is used for offline resilience and is ignored by Git.
 - The project currently uses Flask plus plain HTML, CSS, and JavaScript only.
+- Additional repo walkthrough notes are available in `PROJECT_GUIDE.md`.
+- UX follow-up ideas are listed in `UX_IMPROVEMENTS.md`.
 
 ## Future Improvements
 
-- Copy-to-clipboard support for each release note
-- CSV export
-- Light and dark theme toggle
 - Better empty states and user guidance
+- Export options for bookmarked notes only
+- Last-refreshed timestamps and clearer refresh feedback
 - Pagination or virtualized rendering for large feeds

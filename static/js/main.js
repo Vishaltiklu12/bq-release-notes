@@ -5,18 +5,26 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEYS = {
+        bookmarks: 'bq_release_bookmarks',
+        theme: 'bq_release_theme'
+    };
+
     // App State
     let rawReleases = [];
     let filteredReleases = [];
     let categoriesList = {}; // maps category name to count
     let selectedCategories = new Set();
-    let bookmarkedNotes = JSON.parse(localStorage.getItem('bq_release_bookmarks') || '[]');
+    let bookmarkedNotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookmarks) || '[]');
 
     // DOM Elements
+    const pageBody = document.body;
     const feedStatus = document.getElementById('feedStatus');
     const searchInput = document.getElementById('searchInput');
     const clearSearch = document.getElementById('clearSearch');
     const sortSelect = document.getElementById('sortSelect');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const themeToggle = document.getElementById('themeToggle');
     const categoryFilters = document.getElementById('categoryFilters');
     const resetCategories = document.getElementById('resetCategories');
     const bookmarksList = document.getElementById('bookmarksList');
@@ -43,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     
     function init() {
+        applySavedTheme();
         fetchReleaseNotes();
         renderBookmarks();
         setupEventListeners();
@@ -123,6 +132,15 @@ document.addEventListener('DOMContentLoaded', () => {
             dot.classList.add('offline');
         }
         statusText.textContent = text;
+    }
+
+    function applySavedTheme() {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
+        const isLightMode = savedTheme === 'light';
+        pageBody.dataset.theme = isLightMode ? 'light' : 'dark';
+        if (themeToggle) {
+            themeToggle.checked = isLightMode;
+        }
     }
 
     // Process raw data to populate stats and unique categories
@@ -431,13 +449,13 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('Note bookmarked successfully!', 'success');
         }
 
-        localStorage.setItem('bq_release_bookmarks', JSON.stringify(bookmarkedNotes));
+        localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarkedNotes));
         renderBookmarks();
     }
 
     function removeBookmark(id) {
         bookmarkedNotes = bookmarkedNotes.filter(b => b.id !== id);
-        localStorage.setItem('bq_release_bookmarks', JSON.stringify(bookmarkedNotes));
+        localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarkedNotes));
         renderBookmarks();
         
         const liveBtn = document.querySelector(`#${id} .bookmark-btn`);
@@ -470,12 +488,71 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function copyNoteText(text) {
-        navigator.clipboard.writeText(text).then(() => {
+        navigator.clipboard.writeText(text.trim()).then(() => {
             showToast('Copied content to clipboard!', 'success');
         }).catch(err => {
             console.error('Failed to copy text: ', err);
             showToast('Failed to copy content.', 'error');
         });
+    }
+
+    function exportVisibleNotesToCsv() {
+        const rows = [];
+
+        filteredReleases.forEach(entry => {
+            entry.notes.forEach(note => {
+                rows.push({
+                    date: entry.date,
+                    updated: entry.updated || '',
+                    category: note.category,
+                    content: stripHtml(note.content),
+                    sourceLink: entry.link
+                });
+            });
+        });
+
+        if (rows.length === 0) {
+            showToast('No visible notes to export.', 'error');
+            return;
+        }
+
+        const header = ['date', 'updated', 'category', 'content', 'sourceLink'];
+        const lines = [
+            header.join(','),
+            ...rows.map(row => header.map(key => escapeCsvValue(row[key])).join(','))
+        ];
+
+        const csvBlob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const downloadUrl = URL.createObjectURL(csvBlob);
+        const anchor = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+
+        anchor.href = downloadUrl;
+        anchor.download = `bigquery-release-notes-${dateStamp}.csv`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(downloadUrl);
+
+        showToast(`Exported ${rows.length} notes to CSV.`, 'success');
+    }
+
+    function stripHtml(html) {
+        const parser = document.createElement('div');
+        parser.innerHTML = html;
+        return (parser.textContent || parser.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function escapeCsvValue(value) {
+        const normalized = String(value ?? '').replace(/"/g, '""');
+        return `"${normalized}"`;
+    }
+
+    function setTheme(isLightMode) {
+        const theme = isLightMode ? 'light' : 'dark';
+        pageBody.dataset.theme = theme;
+        localStorage.setItem(STORAGE_KEYS.theme, theme);
+        showToast(`${isLightMode ? 'Light' : 'Dark'} mode enabled.`, 'success');
     }
 
     function tweetNote(category, date, text, link) {
@@ -552,6 +629,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const refreshFeedBtn = document.getElementById('refreshFeedBtn');
         if (refreshFeedBtn) {
             refreshFeedBtn.addEventListener('click', fetchReleaseNotes);
+        }
+
+        if (exportCsvBtn) {
+            exportCsvBtn.addEventListener('click', exportVisibleNotesToCsv);
+        }
+
+        if (themeToggle) {
+            themeToggle.addEventListener('change', (event) => {
+                setTheme(event.currentTarget.checked);
+            });
         }
     }
 
